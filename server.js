@@ -14,13 +14,14 @@ async function startServer() {
 
     const lessons = client.db('afterclass').collection('lesson');
 
-    app.get('/lessons', async function (req, res) {
-        const results = await lessons.find({}).sort({ id: 1 }).toArray();
-        res.json(results);
-    });
+   app.get('/lessons', async function (req, res) {
+    res.set('Access-Control-Allow-Origin', 'http://127.0.0.1:5500');
+    const results = await lessons.find({}).sort({ id: 1 }).toArray();
+    res.json(results);
+});
 
     app.listen(port, function () {
-        console.log('Connected to Atlas. AfterClass API listening on port ' + port);
+        console.log('Connected to Server. AfterClass API listening on port ' + port);
     });
 }
 
