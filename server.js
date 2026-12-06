@@ -11,8 +11,13 @@ app.use(function (req, res, next) {
 });
 
 app.use(function (req, res, next) {
-    // Allowing requests from the frontend
-    res.set('Access-Control-Allow-Origin', 'http://127.0.0.1:5500');
+    
+    const origin = req.headers.origin;
+
+if (origin === 'http://127.0.0.1:5500' ||
+    origin === 'https://maqsoodsidd.github.io') {
+    res.set('Access-Control-Allow-Origin', origin);
+}
     res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
     res.set('Access-Control-Allow-Headers', 'Content-Type');
 
