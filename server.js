@@ -13,7 +13,7 @@ app.use(function (req, res, next) {
 app.use(function (req, res, next) {
     // Allowing requests from the frontend
     res.set('Access-Control-Allow-Origin', 'http://127.0.0.1:5500');
-    res.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
     res.set('Access-Control-Allow-Headers', 'Content-Type');
 
     if (req.method === 'OPTIONS') {
@@ -56,6 +56,10 @@ async function startServer() {
             return res.status(400).json({ error: 'Invalid phone number' });
         }
 
+        if (!Array.isArray(items) || items.length === 0) {
+            return res.status(400).json({ error: 'Cart is empty' });
+        }
+
         const bookings = [];
         for (const item of items) {
             if (!item || !Number.isSafeInteger(item.lessonId) || item.lessonId < 1) {
@@ -76,6 +80,40 @@ async function startServer() {
         });
 
         res.status(201).json({ orderId: result.insertedId });
+    });
+
+    // Update lesson details
+    app.put('/lessons/:id', async function (req, res) {
+        const id = Number(req.params.id);
+        const updates = req.body || {};
+        const fields = Object.keys(updates);
+        const allowedFields = ['topic', 'location', 'price', 'space', 'lecturer', 'image'];
+
+        if (fields.length === 0) {
+            return res.status(400).json({ error: 'No changes provided' });
+        }
+
+        for (const field of fields) {
+            if (!allowedFields.includes(field)) {
+                return res.status(400).json({ error: 'Invalid field' });
+            }
+        }
+
+        if (updates.space !== undefined &&
+            (!Number.isInteger(updates.space) || updates.space < 0)) {
+            return res.status(400).json({ error: 'Invalid spaces' });
+        }
+
+        const result = await lessons.updateOne(
+            { id: id },
+            { $set: updates }
+        );
+
+        if (result.matchedCount === 0) {
+            return res.status(404).json({ error: 'Lesson not found' });
+        }
+
+        res.json({ message: 'Lesson updated' });
     });
 
     app.use(function (err, req, res, next) {
