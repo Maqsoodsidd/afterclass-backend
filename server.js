@@ -1,6 +1,6 @@
 const express = require('express');
 const { MongoClient } = require('mongodb');
-
+const path = require('path');
 const app = express();
 const port = process.env.PORT || 3000;
 
@@ -24,6 +24,15 @@ app.use(function (req, res, next) {
 });
 
 app.use(express.json());
+
+// Show lesson images
+const imagePath = path.resolve(__dirname, 'images');
+app.use('/images', express.static(imagePath));
+
+// Handle missing images
+app.use('/images', function(req, res) {
+    res.status(404).send('Image not found');
+});
 
 app.get('/', function (req, res) {
     res.json({ message: 'AfterClass API is running' });
