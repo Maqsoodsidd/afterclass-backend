@@ -95,7 +95,7 @@ async function startServer() {
     app.post('/orders', async function (req, res) {
         const { name, phone, items } = req.body || {};
         const namePattern = /^[A-Za-z]+( +[A-Za-z]+)*$/;
-        const phonePattern = /^[0-9]{8,}$/;
+        const phonePattern = /^[0-9]{10}$/;
         
         if (typeof name !== 'string' || !namePattern.test(name.trim())) {
             return res.status(400).json({ error: 'Invalid name' });
