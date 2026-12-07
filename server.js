@@ -49,6 +49,26 @@ async function startServer() {
         res.json(results);
     });
 
+    // Get the number of spaces booked for a lesson
+    app.get('/enrolment/:lessonid', async function(req, res) {
+        const lessonId = Number(req.params.lessonid);
+        const results = await orders.find({
+            'items.lessonId': lessonId
+        }).toArray();
+
+        let enrolment = 0;
+
+        for (const order of results) {
+            for (const item of order.items) {
+                if (item.lessonId === lessonId) {
+                    enrolment += item.spaces;
+                }
+            }
+        }
+
+    res.json({ lessonId: lessonId, enrolment: enrolment });
+});
+
     app.post('/orders', async function (req, res) {
         const { name, phone, items } = req.body || {};
         const namePattern = /^[A-Za-z]+( +[A-Za-z]+)*$/;
