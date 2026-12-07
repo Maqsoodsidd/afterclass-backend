@@ -4,31 +4,23 @@ const path = require('path');
 const app = express();
 const port = process.env.PORT || 3000;
 
-// To Log incoming requests
+// middleware
 app.use(function (req, res, next) {
     console.log(new Date(), req.method, req.url);
     next();
 });
 
-app.use(function (req, res, next) {
-    
-    const origin = req.headers.origin;
+app.use(express.json());
 
-if (origin === 'http://127.0.0.1:5500' ||
-    origin === 'https://maqsoodsidd.github.io') {
-    res.set('Access-Control-Allow-Origin', origin);
-}
-    res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, OPTIONS');
-    res.set('Access-Control-Allow-Headers', 'Content-Type');
-
+app.use((req, res, next) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS, POST, PUT, DELETE');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
     if (req.method === 'OPTIONS') {
-        return res.sendStatus(204);
+        return res.sendStatus(200);
     }
-
     next();
 });
-
-app.use(express.json());
 
 // Show lesson images
 const imagePath = path.resolve(__dirname, 'images');
