@@ -49,6 +49,22 @@ async function startServer() {
         res.json(results);
     });
 
+    // Search lessons
+    app.get('/search', async function(req, res) {
+        const search = String(req.query.q || '').trim().toLowerCase();
+        const results = await lessons.find({}).toArray();
+
+        const matches = results.filter(lesson => {
+            return lesson.topic.toLowerCase().includes(search) ||
+                lesson.location.toLowerCase().includes(search) ||
+                lesson.price.toFixed(2).includes(search) ||
+                String(lesson.space).includes(search) ||
+                lesson.lecturer.toLowerCase().includes(search);
+        });
+
+        res.json(matches);
+});
+
     // Get the number of spaces booked for a lesson
     app.get('/enrolment/:lessonid', async function(req, res) {
         const lessonId = Number(req.params.lessonid);
