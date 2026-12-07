@@ -119,6 +119,15 @@ async function startServer() {
                 return res.status(400).json({ error: 'Invalid number of spaces' });
             }
 
+        const lesson = await lessons.findOne({ id: item.lessonId });
+            if (!lesson || item.spaces > lesson.space) {
+                return res.status(400).json({ error: 'Lesson unavailable' });
+            }
+
+            if (bookings.some(booking => booking.lessonId === item.lessonId)) {
+                return res.status(400).json({ error: 'Duplicate lesson ID' });
+            }    
+
             bookings.push({ lessonId: item.lessonId, spaces: item.spaces });
         }
 
@@ -146,6 +155,11 @@ async function startServer() {
             if (!allowedFields.includes(field)) {
                 return res.status(400).json({ error: 'Invalid field' });
             }
+        }
+
+        if (updates.price !== undefined &&
+            (!Number.isFinite(updates.price) || updates.price < 0)) {
+            return res.status(400).json({ error: 'Invalid price' });
         }
 
         if (updates.space !== undefined &&
