@@ -43,6 +43,7 @@ async function startServer() {
     const db = client.db('afterclass');
     const lessons = db.collection('lesson');
     const orders = db.collection('order');
+    const teachers = db.collection('teacher');
 
     app.get('/lessons', async function (req, res) {
         const results = await lessons.find({}).sort({ id: 1 }).toArray();
@@ -63,6 +64,12 @@ async function startServer() {
         });
 
         res.json(matches);
+});
+
+    // Get all teachers
+    app.get('/teachers', async function(req, res) {
+        const results = await teachers.find({}).toArray();
+        res.json(results);
 });
 
     // Get the number of spaces booked for a lesson
